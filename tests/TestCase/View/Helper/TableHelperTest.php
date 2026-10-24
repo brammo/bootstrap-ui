@@ -386,4 +386,95 @@ class TableHelperTest extends TestCase
         $this->assertStringContainsString('table-striped', $result);
         $this->assertStringContainsString('my-wrapper', $result);
     }
+
+    /**
+     * Test that body() options are cleared when the table has no rows
+     *
+     * @return void
+     */
+    public function testBodyOptionsResetWithoutRows(): void
+    {
+        $this->Table->body(['class' => 'sortable']);
+        $result1 = $this->Table->render();
+        $this->assertStringNotContainsString('<tbody', $result1);
+
+        $this->Table->row([1, 'John']);
+        $result2 = $this->Table->render();
+        $this->assertStringContainsString('<tbody><tr>', $result2);
+        $this->assertStringNotContainsString('sortable', $result2);
+    }
+
+    /**
+     * Test that the render `body` option is cleared when the table has no rows
+     *
+     * @return void
+     */
+    public function testRenderBodyOptionResetWithoutRows(): void
+    {
+        $this->Table->render(['body' => ['id' => 'items']]);
+
+        $this->Table->row([1, 'John']);
+        $result = $this->Table->render();
+
+        $this->assertStringNotContainsString('id="items"', $result);
+    }
+
+    /**
+     * Test that wrapper and table attributes without `class` keep default classes
+     *
+     * @return void
+     */
+    public function testRenderAttributesKeepDefaultClasses(): void
+    {
+        $result = $this->Table->render([
+            'wrapper' => ['id' => 'users-wrapper'],
+            'table' => ['id' => 'users'],
+        ]);
+
+        $this->assertStringContainsString('<div id="users-wrapper" class="table-responsive">', $result);
+        $this->assertStringContainsString('<table id="users" class="table">', $result);
+    }
+
+    /**
+     * Test body cell given as a one-element array
+     *
+     * @return void
+     */
+    public function testRowCellWithoutAttributes(): void
+    {
+        $this->Table->row([['Only content']]);
+        $result = $this->Table->render();
+
+        $this->assertStringContainsString('<td>Only content</td>', $result);
+    }
+
+    /**
+     * Test body cell with associative attributes syntax
+     *
+     * @return void
+     */
+    public function testRowWithAssociativeCellAttributes(): void
+    {
+        $this->Table->row([['Total' => ['class' => 'text-end']]]);
+        $result = $this->Table->render();
+
+        $this->assertStringContainsString('<td class="text-end">Total</td>', $result);
+    }
+
+    /**
+     * Test fluent interface
+     *
+     * @return void
+     */
+    public function testFluentInterface(): void
+    {
+        $result = $this->Table
+            ->header(['ID'])
+            ->body(['id' => 'rows'])
+            ->row([1])
+            ->render();
+
+        $this->assertStringContainsString('<thead><tr><th>ID</th></tr></thead>', $result);
+        $this->assertStringContainsString('<tbody id="rows"><tr><td>1</td></tr></tbody>', $result);
+    }
 }

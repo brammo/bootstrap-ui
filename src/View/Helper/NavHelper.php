@@ -172,49 +172,18 @@ class NavHelper extends Helper
      */
     public function render(array $options = []): string
     {
-        /** @var string $type */
-        $type = $options['type'] ?? $this->getConfig('type');
         /** @var bool $fade */
         $fade = $options['fade'] ?? $this->getConfig('fade');
-        /** @var bool $fill */
-        $fill = $options['fill'] ?? $this->getConfig('fill');
-        /** @var bool $justified */
-        $justified = $options['justified'] ?? $this->getConfig('justified');
         /** @var bool $vertical */
         $vertical = $options['vertical'] ?? $this->getConfig('vertical');
-        /** @var array<string, mixed> $navAttrs */
-        $navAttrs = $options['navAttrs'] ?? [];
         /** @var array<string, mixed> $contentAttrs */
         $contentAttrs = $options['contentAttrs'] ?? [];
 
         $templater = $this->templater();
 
-        // Build nav classes
-        $navClasses = ['nav'];
-        $navClasses[] = $type === 'pills' ? 'nav-pills' : 'nav-tabs';
-
-        if ($fill) {
-            $navClasses[] = 'nav-fill';
-        }
-        if ($justified) {
-            $navClasses[] = 'nav-justified';
-        }
-        if ($vertical) {
-            $navClasses[] = 'flex-column';
-        }
-
-        // Merge nav attributes
-        $navAttributes = $this->mergeAttributes('nav', $navAttrs);
-        $extraClass = isset($navAttrs['class']) ? ' ' . $navAttrs['class'] : '';
-        $navAttributes['class'] = implode(' ', $navClasses) . $extraClass;
-
-        // Render nav items
-        $navItems = $this->renderNavItems($fade);
-
-        // Render nav
         $nav = $templater->format('nav', [
-            'attrs' => $templater->formatAttributes($navAttributes),
-            'content' => $navItems,
+            'attrs' => $templater->formatAttributes($this->navAttributes($options)),
+            'content' => $this->renderNavItems(),
         ]);
 
         // Render tab content (only if we have tabs with content)
@@ -245,6 +214,30 @@ class NavHelper extends Helper
      */
     public function renderNav(array $options = []): string
     {
+        $templater = $this->templater();
+
+        $nav = $templater->format('nav', [
+            'attrs' => $templater->formatAttributes($this->navAttributes($options)),
+            'content' => $this->renderNavItems(),
+        ]);
+
+        // Clear collections
+        $this->tabs = [];
+        $this->links = [];
+
+        return $nav;
+    }
+
+    /**
+     * Build nav element attributes from render options
+     *
+     * `role="tablist"` is only added when the nav contains tab buttons.
+     *
+     * @param array<string, mixed> $options Render options
+     * @return array<string, mixed>
+     */
+    protected function navAttributes(array $options): array
+    {
         /** @var string $type */
         $type = $options['type'] ?? $this->getConfig('type');
         /** @var bool $fill */
@@ -256,9 +249,6 @@ class NavHelper extends Helper
         /** @var array<string, mixed> $navAttrs */
         $navAttrs = $options['navAttrs'] ?? [];
 
-        $templater = $this->templater();
-
-        // Build nav classes
         $navClasses = ['nav'];
         $navClasses[] = $type === 'pills' ? 'nav-pills' : 'nav-tabs';
 
@@ -272,31 +262,22 @@ class NavHelper extends Helper
             $navClasses[] = 'flex-column';
         }
 
-        // Merge nav attributes
-        $navAttributes = $this->mergeAttributes('nav', $navAttrs);
-        $extraClass = isset($navAttrs['class']) ? ' ' . $navAttrs['class'] : '';
-        $navAttributes['class'] = implode(' ', $navClasses) . $extraClass;
+        $attrs = $this->mergeAttributes('nav', $navAttrs);
+        $attrs['class'] = $this->joinClasses($navClasses, $navAttrs['class'] ?? null);
 
-        // Render nav items (no fade for nav-only rendering)
-        $navItems = $this->renderNavItems(false);
+        if (empty($this->tabs) && !array_key_exists('role', $navAttrs)) {
+            unset($attrs['role']);
+        }
 
-        // Clear collections
-        $this->tabs = [];
-        $this->links = [];
-
-        return $templater->format('nav', [
-            'attrs' => $templater->formatAttributes($navAttributes),
-            'content' => $navItems,
-        ]);
+        return $attrs;
     }
 
     /**
      * Render nav items (buttons for tabs, links for navigation)
      *
-     * @param bool $fade Whether fade is enabled
      * @return string
      */
-    protected function renderNavItems(bool $fade): string
+    protected function renderNavItems(): string
     {
         $templater = $this->templater();
         $items = [];
@@ -317,8 +298,7 @@ class NavHelper extends Helper
             $iconOptions = $this->iconOptions($options);
             /** @var bool $active */
             $active = $index === $activeTabIndex;
-            /** @var bool $disabled */
-            $disabled = $options['disabled'] ?? false;
+            $disabled = (bool)($options['disabled'] ?? false);
             unset(
                 $options['icon'],
                 $options['namespace'],
@@ -347,7 +327,7 @@ class NavHelper extends Helper
                 $buttonAttrs['tabindex'] = '-1';
                 $buttonAttrs['aria-disabled'] = 'true';
             }
-            $buttonAttrs['class'] = implode(' ', $buttonClasses);
+            $buttonAttrs['class'] = $this->joinClasses($buttonClasses, $options['class'] ?? null);
 
             // Build title with icon
             $titleContent = $this->buildTitle($title, $icon, $iconOptions);
@@ -379,10 +359,8 @@ class NavHelper extends Helper
             /** @var string|null $icon */
             $icon = $options['icon'] ?? null;
             $iconOptions = $this->iconOptions($options);
-            /** @var bool $active */
-            $active = $options['active'] ?? false;
-            /** @var bool $disabled */
-            $disabled = $options['disabled'] ?? false;
+            $active = (bool)($options['active'] ?? false);
+            $disabled = (bool)($options['disabled'] ?? false);
             unset(
                 $options['icon'],
                 $options['namespace'],
@@ -407,7 +385,7 @@ class NavHelper extends Helper
                 $linkAttrs['tabindex'] = '-1';
                 $linkAttrs['aria-disabled'] = 'true';
             }
-            $linkAttrs['class'] = implode(' ', $linkClasses);
+            $linkAttrs['class'] = $this->joinClasses($linkClasses, $options['class'] ?? null);
 
             // Build title with icon
             $titleContent = $this->buildTitle($title, $icon, $iconOptions);
@@ -492,7 +470,7 @@ class NavHelper extends Helper
     protected function getActiveTabIndex(): int
     {
         foreach ($this->tabs as $index => $tab) {
-            if (($tab['options']['active'] ?? false) === true) {
+            if ((bool)($tab['options']['active'] ?? false)) {
                 return $index;
             }
         }
@@ -516,6 +494,22 @@ class NavHelper extends Helper
         }
 
         return $iconOptions;
+    }
+
+    /**
+     * Join structural classes with an optional user class
+     *
+     * @param array<int, string> $classes Structural classes
+     * @param mixed $extraClass User-provided class
+     * @return string
+     */
+    protected function joinClasses(array $classes, mixed $extraClass): string
+    {
+        if (is_string($extraClass) && trim($extraClass) !== '') {
+            $classes[] = trim($extraClass);
+        }
+
+        return implode(' ', $classes);
     }
 
     /**

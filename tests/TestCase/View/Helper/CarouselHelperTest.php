@@ -332,4 +332,36 @@ class CarouselHelperTest extends TestCase
         $this->assertArrayHasKey('indicator', $config['templates']);
         $this->assertArrayHasKey('controlPrev', $config['templates']);
     }
+
+    /**
+     * Test that a "0" id still renders controls and indicators
+     *
+     * @return void
+     */
+    public function testRenderWithZeroId(): void
+    {
+        $result = $this->Carousel
+            ->add('<img src="/slide1.jpg" alt="Slide 1">')
+            ->render(['id' => '0', 'indicators' => true]);
+
+        $this->assertStringContainsString('class="carousel-indicators"', $result);
+        $this->assertStringContainsString('class="carousel-control-prev"', $result);
+        $this->assertStringContainsString('data-bs-target="#0"', $result);
+    }
+
+    /**
+     * Test truthy non-boolean `active` selects the slide
+     *
+     * @return void
+     */
+    public function testRenderWithTruthyActiveSlide(): void
+    {
+        $result = $this->Carousel
+            ->add('Slide 1')
+            ->add('Slide 2', ['active' => 1])
+            ->render(['controls' => false]);
+
+        $this->assertStringContainsString('<div class="carousel-item">Slide 1</div>', $result);
+        $this->assertStringContainsString('<div class="carousel-item active">Slide 2</div>', $result);
+    }
 }

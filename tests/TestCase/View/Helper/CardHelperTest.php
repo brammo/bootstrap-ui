@@ -167,4 +167,19 @@ class CardHelperTest extends TestCase
         $this->assertArrayHasKey('body', $config['templates']);
         $this->assertArrayHasKey('footer', $config['templates']);
     }
+
+    /**
+     * Test that attrs for an omitted header or footer are not rendered as card attributes
+     *
+     * @return void
+     */
+    public function testSectionAttrsWithoutSectionAreIgnored(): void
+    {
+        $result = $this->Card->render('Body', [
+            'headerAttrs' => ['class' => 'card-header bg-light'],
+            'footerAttrs' => ['class' => 'card-footer text-muted'],
+        ]);
+
+        $this->assertSame('<div class="card"><div class="card-body">Body</div></div>', $result);
+    }
 }

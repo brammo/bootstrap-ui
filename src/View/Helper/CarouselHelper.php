@@ -159,7 +159,8 @@ class CarouselHelper extends Helper
         /** @var array<string, mixed> $defaultCaptionAttrs */
         $defaultCaptionAttrs = $options['captionAttrs'] ?? [];
 
-        if (($controls || $indicators) && ($id === null || $id === '')) {
+        $hasId = $id !== null && $id !== '';
+        if (($controls || $indicators) && !$hasId) {
             throw new InvalidArgumentException('Carousel `id` is required when controls or indicators are enabled.');
         }
 
@@ -170,17 +171,17 @@ class CarouselHelper extends Helper
         $inner = $this->renderInner($activeIndex, $innerAttrs, $defaultCaptionAttrs);
 
         $content = '';
-        if ($indicators && $id) {
-            $content .= $this->renderIndicators($id, $activeIndex);
+        if ($indicators) {
+            $content .= $this->renderIndicators((string)$id, $activeIndex);
         }
         $content .= $inner;
-        if ($controls && $id) {
-            $content .= $this->renderControls($id);
+        if ($controls) {
+            $content .= $this->renderControls((string)$id);
         }
 
         $this->items = [];
 
-        if ($id !== null && $id !== '') {
+        if ($hasId) {
             $carouselAttributes['id'] = $id;
         }
 
@@ -412,7 +413,7 @@ class CarouselHelper extends Helper
     protected function getActiveItemIndex(): int
     {
         foreach ($this->items as $index => $item) {
-            if (($item['options']['active'] ?? false) === true) {
+            if ((bool)($item['options']['active'] ?? false)) {
                 return $index;
             }
         }

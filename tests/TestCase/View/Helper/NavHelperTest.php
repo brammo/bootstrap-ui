@@ -551,4 +551,86 @@ class NavHelperTest extends TestCase
         $this->assertStringContainsString('href="/users"', $result);
         $this->assertStringContainsString('Users', $result);
     }
+
+    /**
+     * Test custom class on a tab button is appended to structural classes
+     *
+     * @return void
+     */
+    public function testTabCustomClass(): void
+    {
+        $this->Nav->add('home', 'Home', 'Content', ['class' => 'px-4']);
+        $result = $this->Nav->render();
+
+        $this->assertStringContainsString('<button class="nav-link active px-4"', $result);
+    }
+
+    /**
+     * Test custom class on a link is appended to structural classes
+     *
+     * @return void
+     */
+    public function testLinkCustomClass(): void
+    {
+        $this->Nav->addLink('Home', '/', ['class' => 'text-danger', 'disabled' => true]);
+        $result = $this->Nav->renderNav();
+
+        $this->assertStringContainsString('class="nav-link disabled text-danger"', $result);
+    }
+
+    /**
+     * Test truthy non-boolean `active` selects the tab
+     *
+     * @return void
+     */
+    public function testActiveTruthyValue(): void
+    {
+        $this->Nav
+            ->add('first', 'First', 'Content 1')
+            ->add('second', 'Second', 'Content 2', ['active' => 1]);
+        $result = $this->Nav->render();
+
+        $this->assertStringContainsString('class="nav-link active" type="button" role="tab" id="second-tab"', $result);
+        $this->assertStringContainsString('class="tab-pane fade show active" role="tabpanel" tabindex="0" id="second"', $result);
+    }
+
+    /**
+     * Test links-only nav has no tablist role
+     *
+     * @return void
+     */
+    public function testLinksOnlyNavHasNoTablistRole(): void
+    {
+        $this->Nav->addLink('Home', '/');
+        $result = $this->Nav->renderNav();
+
+        $this->assertStringContainsString('<ul class="nav nav-tabs">', $result);
+        $this->assertStringNotContainsString('role="tablist"', $result);
+    }
+
+    /**
+     * Test explicit nav role is kept for links-only nav
+     *
+     * @return void
+     */
+    public function testLinksOnlyNavKeepsExplicitRole(): void
+    {
+        $this->Nav->addLink('Home', '/');
+        $result = $this->Nav->renderNav(['navAttrs' => ['role' => 'navigation']]);
+
+        $this->assertStringContainsString('role="navigation"', $result);
+    }
+
+    /**
+     * Test nav with tabs keeps tablist role in renderNav
+     *
+     * @return void
+     */
+    public function testRenderNavWithTabsKeepsTablistRole(): void
+    {
+        $this->Nav->add('home', 'Home', 'Content');
+        $result = $this->Nav->renderNav();
+
+        $this->assertStringContainsString('<ul class="nav nav-tabs" role="tablist">', $result);
+    }
 }

@@ -89,8 +89,9 @@ echo $this->Nav
 | `namespace` | string | IconHelper default | Icon set class for this item (e.g., `'fa-brands'`, `'ti'`) |
 | `prefix` | string | IconHelper default | Icon class prefix for this item (e.g., `'fa'`, `'ti'`) |
 | `size` | string | `null` | Icon size token for this item (e.g., `'lg'`) |
-| `active` | bool | `false` | Mark tab/link as active (`add`: first tab is active if none set; only one tab panel is active) |
+| `active` | bool | `false` | Mark tab/link as active (`add`: first tab is active if none set; only one tab panel is active). Truthy values count as `true` |
 | `disabled` | bool | `false` | Disable the tab/link |
+| `class` | string | — | Extra classes appended to `nav-link` (and `active` / `disabled`) |
 | Other options | mixed | — | HTML attributes for the tab button (`add`) or link (`addLink`) |
 
 ## Render Options
@@ -133,7 +134,7 @@ The NavHelper uses the following default templates:
 
 The helper automatically includes proper ARIA attributes:
 
-- Nav: `role="tablist"`
+- Nav: `role="tablist"` when the nav contains tab buttons (`add`). A links-only nav has no role unless you pass one in `navAttrs`
 - Nav item: `role="presentation"` (tab buttons only; omitted for `addLink` items)
 - Tab button: `id="{tab-id}-tab"`, `role="tab"`, `aria-controls`, `aria-selected`
 - Tab pane: `id="{tab-id}"`, `role="tabpanel"`, `tabindex="0"`, `aria-labelledby="{tab-id}-tab"`

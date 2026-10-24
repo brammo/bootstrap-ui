@@ -70,29 +70,32 @@ class CardHelper extends Helper
 
         $header = $options['header'] ?? null;
         $footer = $options['footer'] ?? null;
-        unset($options['header'], $options['footer']);
+        $headerAttrs = $this->mergeAttributes('header', $options['headerAttrs'] ?? []);
+        $bodyAttrs = $this->mergeAttributes('body', $options['bodyAttrs'] ?? []);
+        $footerAttrs = $this->mergeAttributes('footer', $options['footerAttrs'] ?? []);
+        unset(
+            $options['header'],
+            $options['footer'],
+            $options['headerAttrs'],
+            $options['bodyAttrs'],
+            $options['footerAttrs'],
+        );
 
         $content = '';
 
         if ($header !== null) {
-            $headerAttrs = $this->mergeAttributes('header', $options['headerAttrs'] ?? []);
-            unset($options['headerAttrs']);
             $content .= $templater->format('header', [
                 'attrs' => $templater->formatAttributes($headerAttrs),
                 'content' => $header,
             ]);
         }
 
-        $bodyAttrs = $this->mergeAttributes('body', $options['bodyAttrs'] ?? []);
-        unset($options['bodyAttrs']);
         $content .= $templater->format('body', [
             'attrs' => $templater->formatAttributes($bodyAttrs),
             'content' => $body,
         ]);
 
         if ($footer !== null) {
-            $footerAttrs = $this->mergeAttributes('footer', $options['footerAttrs'] ?? []);
-            unset($options['footerAttrs']);
             $content .= $templater->format('footer', [
                 'attrs' => $templater->formatAttributes($footerAttrs),
                 'content' => $footer,

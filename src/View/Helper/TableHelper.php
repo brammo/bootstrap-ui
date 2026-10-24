@@ -77,41 +77,47 @@ class TableHelper extends Helper
     /**
      * Sets up the table header
      *
-     * Options:
-     * - `header`: Header data
-     * - `headerOptions`: HTML attributes for the header element
+     * Each cell is either content, `[content, attrs]`, or `[content => attrs]`.
      *
-     * @param array<int, mixed> $data Header data
-     * @param array<string, mixed> $options HTML attributes.
-     * @return void
+     * @param array<int, mixed> $data Header cells
+     * @param array<string, mixed> $options HTML attributes for the thead element
+     * @return $this
      */
-    public function header(array $data, array $options = []): void
+    public function header(array $data, array $options = [])
     {
         $this->header = $data;
         $this->headerOptions = $options;
+
+        return $this;
     }
 
     /**
      * Adds a table row
      *
-     * @param array<int, mixed> $data Row data
+     * Each cell is either content, `[content, attrs]`, or `[content => attrs]`.
+     *
+     * @param array<int, mixed> $data Row cells
      * @param array<string, mixed> $options HTML attributes for the row element
-     * @return void
+     * @return $this
      */
-    public function row(array $data, array $options = []): void
+    public function row(array $data, array $options = [])
     {
         $this->body[] = ['data' => $data, 'options' => $options];
+
+        return $this;
     }
 
     /**
      * Sets the body options
      *
      * @param array<string, mixed> $options HTML attributes for the body element
-     * @return void
+     * @return $this
      */
-    public function body(array $options): void
+    public function body(array $options)
     {
         $this->bodyOptions = $options;
+
+        return $this;
     }
 
     /**
@@ -122,23 +128,28 @@ class TableHelper extends Helper
      * - `table`: HTML attributes for the table element
      * - `body`: HTML attributes for the tbody element
      *
+     * Wrapper and table attributes are merged with the defaults; a `class` replaces the default class.
+     *
      * @param array<string, mixed> $options Options
      * @return string
      */
     public function render(array $options = []): string
     {
-        $options += $this->_defaultAttributes;
+        /** @var array<string, mixed> $wrapperAttrs */
+        $wrapperAttrs = is_array($options['wrapper'] ?? null) ? $options['wrapper'] : [];
+        /** @var array<string, mixed> $tableAttrs */
+        $tableAttrs = is_array($options['table'] ?? null) ? $options['table'] : [];
 
-        if (isset($options['body'])) {
+        if (is_array($options['body'] ?? null)) {
             $this->bodyOptions = $options['body'] + $this->bodyOptions;
         }
 
         $templater = $this->templater();
 
         return $templater->format('wrapper', [
-            'attrs' => $templater->formatAttributes($options['wrapper']),
+            'attrs' => $templater->formatAttributes($this->mergeAttributes('wrapper', $wrapperAttrs)),
             'content' => $templater->format('table', [
-                'attrs' => $templater->formatAttributes($options['table']),
+                'attrs' => $templater->formatAttributes($this->mergeAttributes('table', $tableAttrs)),
                 'content' => $this->renderHeader() . $this->renderBody(),
             ]),
         ]);
@@ -151,33 +162,25 @@ class TableHelper extends Helper
      */
     private function renderHeader(): string
     {
-        if (empty($this->header)) {
+        $header = $this->header;
+        $headerOptions = $this->headerOptions;
+        $this->header = [];
+        $this->headerOptions = [];
+
+        if (empty($header)) {
             return '';
         }
 
         $templater = $this->templater();
 
         $cells = [];
-        foreach ($this->header as $arg) {
-            if (!is_array($arg)) {
-                $content = $arg;
-                $attrs = [];
-            } elseif (isset($arg[0], $arg[1])) {
-                $content = $arg[0];
-                $attrs = $arg[1];
-            } else {
-                $content = key($arg);
-                $attrs = current($arg);
-            }
+        foreach ($header as $cell) {
+            [$content, $attrs] = $this->parseCell($cell);
             $cells[] = $templater->format('headerCell', [
                 'attrs' => $templater->formatAttributes($attrs),
                 'content' => $content,
             ]);
         }
-
-        $headerOptions = $this->headerOptions;
-        $this->header = [];
-        $this->headerOptions = [];
 
         return $templater->format('header', [
             'attrs' => $templater->formatAttributes($headerOptions),
@@ -192,26 +195,25 @@ class TableHelper extends Helper
      */
     private function renderBody(): string
     {
-        if (empty($this->body)) {
+        $body = $this->body;
+        $bodyOptions = $this->bodyOptions;
+        $this->body = [];
+        $this->bodyOptions = [];
+
+        if (empty($body)) {
             return '';
         }
 
         $templater = $this->templater();
 
         $rows = [];
-        foreach ($this->body as $row) {
+        foreach ($body as $row) {
             $cells = [];
             foreach ($row['data'] as $cell) {
-                $cellOptions = [];
-
-                if (is_array($cell)) {
-                    $cellOptions = $cell[1];
-                    $cell = $cell[0];
-                }
-
+                [$content, $attrs] = $this->parseCell($cell);
                 $cells[] = $templater->format('bodyCell', [
-                    'attrs' => $templater->formatAttributes($cellOptions),
-                    'content' => $cell,
+                    'attrs' => $templater->formatAttributes($attrs),
+                    'content' => $content,
                 ]);
             }
 
@@ -221,13 +223,48 @@ class TableHelper extends Helper
             ]);
         }
 
-        $this->body = [];
-        $bodyOptions = $this->bodyOptions;
-        $this->bodyOptions = [];
-
         return $templater->format('body', [
             'attrs' => $templater->formatAttributes($bodyOptions),
             'content' => implode(' ', $rows),
         ]);
+    }
+
+    /**
+     * Split a cell into content and attributes
+     *
+     * Accepts `content`, `[content]`, `[content, attrs]`, or `[content => attrs]`.
+     *
+     * @param mixed $cell Cell definition
+     * @return array{0: mixed, 1: array<string, mixed>}
+     */
+    private function parseCell(mixed $cell): array
+    {
+        if (!is_array($cell)) {
+            return [$cell, []];
+        }
+
+        if (array_key_exists(0, $cell)) {
+            $attrs = $cell[1] ?? [];
+
+            return [$cell[0], is_array($attrs) ? $attrs : []];
+        }
+
+        $attrs = current($cell);
+
+        return [key($cell), is_array($attrs) ? $attrs : []];
+    }
+
+    /**
+     * Merge default attributes with provided attributes
+     *
+     * @param string $template The template name
+     * @param array<string, mixed> $attrs The attributes to merge
+     * @return array<string, mixed>
+     */
+    protected function mergeAttributes(string $template, array $attrs): array
+    {
+        $defaults = $this->_defaultAttributes[$template] ?? [];
+
+        return $attrs + $defaults;
     }
 }

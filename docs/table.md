@@ -1,6 +1,6 @@
 # TableHelper
 
-Build responsive HTML tables with headers and data rows. Calling `render()` clears the header, rows, and body options so you can build another table on the same helper instance.
+Build responsive HTML tables with headers and data rows. `header()`, `row()`, and `body()` return the helper, so calls can be chained. Calling `render()` clears the header, rows, and header/body options (even when the table has no rows), so you can build another table on the same helper instance.
 
 ## Basic Usage
 
@@ -14,6 +14,12 @@ $this->Table->row([2, 'Jane Smith', 'jane@example.com', $actions]);
 
 // Render table
 echo $this->Table->render();
+
+// Or chained
+echo $this->Table
+    ->header(['ID', 'Name'])
+    ->row([1, 'John Doe'])
+    ->render();
 ```
 
 ## Templates
@@ -72,11 +78,13 @@ $this->Table->header([
 
 ## Row Cells with Attributes
 
+Body cells accept the same forms as header cells: plain content, `[content]`, `[content, attrs]`, or `[content => attrs]`.
+
 ```php
 $this->Table->row([
     $user->id,
     $user->name,
-    $user->email,
+    ['Total' => ['class' => 'fw-bold']],
     [$actions, ['class' => 'text-end']],
 ]);
 ```
@@ -112,6 +120,8 @@ echo $this->Table->render([
 
 ## Render Options
 
+`wrapper` and `table` attributes are merged with the defaults. Without a `class` key the default class is kept (`['id' => 'users']` renders `<table id="users" class="table">`). A `class` key **replaces** the default class, so include `table` / `table-responsive` in your value.
+
 ```php
 echo $this->Table->render([
     'wrapper' => ['class' => 'table-responsive-lg'],
@@ -137,13 +147,13 @@ $this->Table->body(['id' => 'sortable-users']);
 
 // Add data rows with individual row options
 foreach ($users as $user) {
-    $status = $user->active 
-        ? $this->Html->badge('Active', ['class' => 'bg-success'])
-        : $this->Html->badge('Inactive', ['class' => 'bg-secondary']);
-    
-    $actions = $this->Html->link(['action' => 'edit', $user->id], ['class' => 'btn-primary btn-sm']) . ' ' .
-               $this->Form->postLink(['action' => 'delete', $user->id], ['class' => 'btn-danger btn-sm']);
-    
+    $status = $user->active
+        ? $this->Badge->success('Active')
+        : $this->Badge->secondary('Inactive');
+
+    $actions = $this->Html->link('Edit', ['action' => 'edit', $user->id], ['class' => 'btn btn-primary btn-sm']) . ' ' .
+               $this->Form->postLink('Delete', ['action' => 'delete', $user->id], ['class' => 'btn btn-danger btn-sm']);
+
     $this->Table->row([
         $user->id,
         $user->name,
