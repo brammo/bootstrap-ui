@@ -6,7 +6,7 @@ A [CakePHP](https://cakephp.org/) plugin with Bootstrap 5 view helpers for build
 
 ## Requirements
 
-- PHP 8.1+
+- PHP 8.2+
 - CakePHP 5.3+
 
 ## Installation

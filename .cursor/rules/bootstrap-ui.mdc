@@ -5,7 +5,7 @@ alwaysApply: true
 
 # bootstrap-ui plugin
 
-- PHP 8.1+, CakePHP 5.3+, Bootstrap 5 HTML markup
+- PHP 8.2+, CakePHP 5.3+, Bootstrap 5 HTML markup
 - Small helper-only plugin: no controllers, routes, middleware, or assets unless explicitly requested
 - Match existing patterns in `src/View/Helper/` (`StringTemplateTrait`, templates, `mergeAttributes`)
 - Minimize scope; avoid drive-by refactors

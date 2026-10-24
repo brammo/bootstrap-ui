@@ -34,7 +34,7 @@ Run `composer check` after helper or test changes. Run `composer analyse` before
 
 ## Conventions
 
-- PHP 8.1+, `declare(strict_types=1);`, namespace `Brammo\BootstrapUI\...`
+- PHP 8.2+, `declare(strict_types=1);`, namespace `Brammo\BootstrapUI\...`
 - Helpers use `StringTemplateTrait`, configurable templates, and `mergeAttributes()` for defaults
 - Fluent helpers (Table, Description, Nav) reset internal state in `render()`
 - **Every behavior change needs a matching test** in `tests/TestCase/View/Helper/`
