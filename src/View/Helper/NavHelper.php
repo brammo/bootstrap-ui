@@ -9,7 +9,7 @@ use Cake\View\StringTemplateTrait;
 /**
  * Nav Helper
  *
- * Renders Bootstrap 5 nav tabs or pills with JavaScript tab-switching behavior.
+ * Renders Bootstrap 5 nav tabs, pills, or underline with JavaScript tab-switching behavior.
  * Supports both buttons (in-page panels) and links (navigational tabs).
  *
  * @property \Brammo\BootstrapUI\View\Helper\IconHelper $Icon
@@ -36,7 +36,7 @@ class NavHelper extends Helper
      * @var array<string, mixed>
      */
     protected array $_defaultConfig = [
-        'type' => 'tabs', // 'tabs' or 'pills'
+        'type' => 'tabs', // 'tabs', 'pills', or 'underline'
         'fade' => true,
         'fill' => false,
         'justified' => false,
@@ -159,7 +159,7 @@ class NavHelper extends Helper
      * Render the nav and tab content
      *
      * Options:
-     * - `type`: 'tabs' or 'pills' (overrides default)
+     * - `type`: 'tabs', 'pills', or 'underline' (overrides default)
      * - `fade`: Enable fade animation (overrides default)
      * - `fill`: Make nav items fill available width
      * - `justified`: Make nav items equal width
@@ -250,7 +250,11 @@ class NavHelper extends Helper
         $navAttrs = $options['navAttrs'] ?? [];
 
         $navClasses = ['nav'];
-        $navClasses[] = $type === 'pills' ? 'nav-pills' : 'nav-tabs';
+        $navClasses[] = match ($type) {
+            'pills' => 'nav-pills',
+            'underline' => 'nav-underline',
+            default => 'nav-tabs',
+        };
 
         if ($fill) {
             $navClasses[] = 'nav-fill';

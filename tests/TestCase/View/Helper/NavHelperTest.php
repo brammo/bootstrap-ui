@@ -209,6 +209,21 @@ class NavHelperTest extends TestCase
     }
 
     /**
+     * Test underline type
+     *
+     * @return void
+     */
+    public function testUnderlineType(): void
+    {
+        $this->Nav->add('tab1', 'Tab 1', 'Content 1');
+        $result = $this->Nav->render(['type' => 'underline']);
+
+        $this->assertStringContainsString('class="nav nav-underline', $result);
+        $this->assertStringNotContainsString('nav-tabs', $result);
+        $this->assertStringNotContainsString('nav-pills', $result);
+    }
+
+    /**
      * Test fade disabled
      *
      * @return void

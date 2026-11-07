@@ -67,7 +67,7 @@ The plugin provides several view helpers. All helpers use CakePHP's `StringTempl
 | `CardHelper` | Bootstrap cards with optional header and footer | [docs/card.md](docs/card.md) |
 | `TableHelper` | Responsive HTML tables with headers and rows | [docs/table.md](docs/table.md) |
 | `DescriptionHelper` | Description lists (`<dl>`) for key-value pairs | [docs/description.md](docs/description.md) |
-| `NavHelper` | Nav tabs/pills with tab panels or links | [docs/nav.md](docs/nav.md) |
+| `NavHelper` | Nav tabs, pills, or underline with tab panels or links | [docs/nav.md](docs/nav.md) |
 | `CarouselHelper` | Carousels with controls, indicators, and captions | [docs/carousel.md](docs/carousel.md) |
 | `BadgeHelper` | Badges, color shortcuts, and button notification badges | [docs/badge.md](docs/badge.md) |
 | `IconHelper` | Icon-font markup for Bootstrap Icons, Font Awesome, Tabler, and other sets | [docs/icon.md](docs/icon.md) |

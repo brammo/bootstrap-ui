@@ -1,6 +1,6 @@
 # NavHelper
 
-Render Bootstrap 5 nav tabs or pills with built-in JavaScript tab-switching behavior. Supports both in-page tab panels (buttons) and navigational links. Icons are rendered by [IconHelper](icon.md). Array URLs are built with CakePHP’s `Url` helper.
+Render Bootstrap 5 nav tabs, pills, or underline with built-in JavaScript tab-switching behavior. Supports both in-page tab panels (buttons) and navigational links. Icons are rendered by [IconHelper](icon.md). Array URLs are built with CakePHP’s `Url` helper.
 
 ## Basic Usage
 
@@ -20,6 +20,15 @@ echo $this->Nav
     ->add('tab1', 'Tab 1', 'Content 1')
     ->add('tab2', 'Tab 2', 'Content 2')
     ->render(['type' => 'pills']);
+```
+
+## Underline Style
+
+```php
+echo $this->Nav
+    ->add('tab1', 'Tab 1', 'Content 1')
+    ->add('tab2', 'Tab 2', 'Content 2')
+    ->render(['type' => 'underline']);
 ```
 
 ## Active tab
@@ -98,7 +107,7 @@ echo $this->Nav
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `type` | string | `'tabs'` | Nav type: `'tabs'` or `'pills'` |
+| `type` | string | `'tabs'` | Nav type: `'tabs'`, `'pills'`, or `'underline'` |
 | `fade` | bool | `true` | Enable fade animation on tab switch |
 | `fill` | bool | `false` | Make nav items fill available width |
 | `justified` | bool | `false` | Make nav items equal width |
@@ -123,7 +132,7 @@ The NavHelper uses the following default templates:
 
 | Element | Default Classes |
 |---------|-----------------|
-| nav | `nav nav-tabs` or `nav nav-pills` |
+| nav | `nav nav-tabs`, `nav nav-pills`, or `nav nav-underline` |
 | navItem | `nav-item` |
 | navButton | `nav-link` |
 | navLink | `nav-link` |
