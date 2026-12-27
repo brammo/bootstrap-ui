@@ -110,17 +110,17 @@ class NavHelper extends Helper
      * - Any other options are used as HTML attributes for the button element
      *
      * @param string $id Unique identifier for the tab (used for panel ID)
-     * @param string $title Tab title text
-     * @param string $content Tab panel content
+     * @param string|null $title Tab title text
+     * @param string|null $content Tab panel content
      * @param array<string, mixed> $options Options for the tab
      * @return $this
      */
-    public function add(string $id, string $title, string $content, array $options = [])
+    public function add(string $id, ?string $title, ?string $content, array $options = [])
     {
         $this->tabs[] = [
             'id' => $id,
-            'title' => $title,
-            'content' => $content,
+            'title' => $title ?? '',
+            'content' => $content ?? '',
             'options' => $options,
         ];
 
@@ -139,15 +139,15 @@ class NavHelper extends Helper
      * - `disabled`: Disable this link
      * - Any other options are used as HTML attributes for the link element
      *
-     * @param string $title Link title text
+     * @param string|null $title Link title text
      * @param string|array<string, mixed> $url Link URL (string or CakePHP URL array)
      * @param array<string, mixed> $options Options for the tab
      * @return $this
      */
-    public function addLink(string $title, string|array $url, array $options = [])
+    public function addLink(?string $title, string|array $url, array $options = [])
     {
         $this->links[] = [
-            'title' => $title,
+            'title' => $title ?? '',
             'url' => $url,
             'options' => $options,
         ];

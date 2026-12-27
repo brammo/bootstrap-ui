@@ -648,4 +648,31 @@ class NavHelperTest extends TestCase
 
         $this->assertStringContainsString('<ul class="nav nav-tabs" role="tablist">', $result);
     }
+
+    /**
+     * Test null tab title and content render as empty elements
+     *
+     * @return void
+     */
+    public function testRenderNullTitleAndContent(): void
+    {
+        $result = $this->Nav->add('home', null, null)->render();
+
+        $this->assertStringContainsString('data-bs-target="#home"', $result);
+        $this->assertMatchesRegularExpression('#<button[^>]*></button>#', $result);
+        $this->assertMatchesRegularExpression('#<div[^>]*id="home"[^>]*></div>#', $result);
+    }
+
+    /**
+     * Test null link title renders an empty link
+     *
+     * @return void
+     */
+    public function testRenderLinkNullTitle(): void
+    {
+        $result = $this->Nav->addLink(null, '/home')->renderNav();
+
+        $this->assertStringContainsString('href="/home"', $result);
+        $this->assertMatchesRegularExpression('#<a[^>]*></a>#', $result);
+    }
 }

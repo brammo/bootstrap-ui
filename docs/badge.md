@@ -54,7 +54,7 @@ The BadgeHelper uses the following default templates:
 | `visuallyHidden` | string\|null | Screen-reader text inside the badge. |
 | Other options | mixed | Applied as HTML attributes to the badge element. |
 
-Content is not escaped.
+Content is not escaped. `null` badge text or a `null` button label is treated as an empty string.
 
 Color wrappers call `render()` with `color` set: `primary`, `secondary`, `success`, `danger`, `warning`, `info`, `light`, `dark`. Other options, including `class`, are passed through.
 

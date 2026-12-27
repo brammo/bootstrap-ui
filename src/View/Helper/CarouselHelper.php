@@ -104,14 +104,14 @@ class CarouselHelper extends Helper
      * - `interval`: Per-slide autoplay delay in milliseconds (`data-bs-interval`)
      * - Any other options are used as HTML attributes for the slide element
      *
-     * @param string $content Slide content (typically an image element)
+     * @param string|null $content Slide content (typically an image element)
      * @param array<string, mixed> $options Options for the slide
      * @return $this
      */
-    public function add(string $content, array $options = [])
+    public function add(?string $content, array $options = [])
     {
         $this->items[] = [
-            'content' => $content,
+            'content' => $content ?? '',
             'options' => $options,
         ];
 

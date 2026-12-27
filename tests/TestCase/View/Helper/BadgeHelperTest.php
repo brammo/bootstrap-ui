@@ -428,4 +428,45 @@ class BadgeHelperTest extends TestCase
         $this->assertArrayHasKey('button', $config['templates']);
         $this->assertArrayHasKey('visuallyHidden', $config['templates']);
     }
+
+    /**
+     * Test null text renders an empty badge
+     *
+     * @return void
+     */
+    public function testRenderNullText(): void
+    {
+        $this->assertSame('<span class="badge text-bg-secondary"></span>', $this->Badge->render(null));
+    }
+
+    /**
+     * Test color wrappers accept null text
+     *
+     * @return void
+     */
+    public function testColorWrappersNullText(): void
+    {
+        $colors = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'];
+
+        foreach ($colors as $color) {
+            $this->assertSame('<span class="badge text-bg-' . $color . '"></span>', $this->Badge->{$color}(null));
+        }
+    }
+
+    /**
+     * Test button accepts null label and null text
+     *
+     * @return void
+     */
+    public function testButtonNullLabelAndText(): void
+    {
+        $this->assertSame(
+            '<button type="button" class="btn btn-primary"><span class="badge text-bg-secondary">4</span></button>',
+            $this->Badge->button(null, '4'),
+        );
+        $this->assertSame(
+            '<button type="button" class="btn btn-primary">Inbox <span class="badge text-bg-secondary"></span></button>',
+            $this->Badge->button('Inbox', null),
+        );
+    }
 }

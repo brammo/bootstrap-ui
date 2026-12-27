@@ -12,6 +12,8 @@ echo $this->Description
     ->render();
 ```
 
+A `null` term or definition renders as an empty element, so nullable database values need no cast.
+
 ## Templates
 
 The DescriptionHelper uses the following default templates:

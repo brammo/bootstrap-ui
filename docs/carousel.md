@@ -51,6 +51,8 @@ echo $this->Carousel
 | `add($content, $options)` | Add a slide with optional caption and attributes |
 | `render($options)` | Render the carousel markup |
 
+`null` slide content renders an empty slide.
+
 ## Slide Options (`add`)
 
 | Option | Type | Description |

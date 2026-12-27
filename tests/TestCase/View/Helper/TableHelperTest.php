@@ -477,4 +477,20 @@ class TableHelperTest extends TestCase
         $this->assertStringContainsString('<thead><tr><th>ID</th></tr></thead>', $result);
         $this->assertStringContainsString('<tbody id="rows"><tr><td>1</td></tr></tbody>', $result);
     }
+
+    /**
+     * Test null header and body cells render as empty cells
+     *
+     * @return void
+     */
+    public function testRenderNullCells(): void
+    {
+        $result = $this->Table
+            ->header([null, [null, ['class' => 'w-25']]])
+            ->row([null, [null, ['class' => 'text-end']]])
+            ->render();
+
+        $this->assertStringContainsString('<thead><tr><th></th> <th class="w-25"></th></tr></thead>', $result);
+        $this->assertStringContainsString('<tbody><tr><td></td> <td class="text-end"></td></tr></tbody>', $result);
+    }
 }

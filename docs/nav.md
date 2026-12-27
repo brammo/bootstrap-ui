@@ -13,6 +13,8 @@ echo $this->Nav
     ->render();
 ```
 
+A `null` title or panel content is treated as an empty string. The tab ID and link URL are required.
+
 ## Pills Style
 
 ```php

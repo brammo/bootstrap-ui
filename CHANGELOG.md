@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `NavHelper` `type` option accepts `'underline'`, which renders the Bootstrap `nav-underline` class
 
+### Changed
+
+- Text arguments of `DescriptionHelper::add()`, `CardHelper::render()`, `BadgeHelper` methods, `NavHelper::add()` / `addLink()`, and `CarouselHelper::add()` accept `null` and render it as an empty string. Subclasses that override these methods (or `BadgeHelper::renderColor()`) must widen the matching parameters to `?string`
+
 ## [1.6.0] - 2026-10-24
 
 ### Changed

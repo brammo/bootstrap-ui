@@ -364,4 +364,16 @@ class CarouselHelperTest extends TestCase
         $this->assertStringContainsString('<div class="carousel-item">Slide 1</div>', $result);
         $this->assertStringContainsString('<div class="carousel-item active">Slide 2</div>', $result);
     }
+
+    /**
+     * Test null slide content renders an empty slide
+     *
+     * @return void
+     */
+    public function testRenderNullContent(): void
+    {
+        $result = $this->Carousel->add(null)->render(['controls' => false]);
+
+        $this->assertStringContainsString('<div class="carousel-item active"></div>', $result);
+    }
 }

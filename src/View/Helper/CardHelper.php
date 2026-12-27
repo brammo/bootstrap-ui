@@ -60,11 +60,11 @@ class CardHelper extends Helper
      * - `footerAttrs`: HTML attributes for the footer element
      * - Any other options are used as HTML attributes for the card element
      *
-     * @param string $body The card body content
+     * @param string|null $body The card body content
      * @param array<string, mixed> $options Options for rendering the card
      * @return string
      */
-    public function render(string $body, array $options = []): string
+    public function render(?string $body, array $options = []): string
     {
         $templater = $this->templater();
 
@@ -92,7 +92,7 @@ class CardHelper extends Helper
 
         $content .= $templater->format('body', [
             'attrs' => $templater->formatAttributes($bodyAttrs),
-            'content' => $body,
+            'content' => $body ?? '',
         ]);
 
         if ($footer !== null) {

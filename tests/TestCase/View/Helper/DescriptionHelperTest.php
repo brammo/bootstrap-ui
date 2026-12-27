@@ -178,4 +178,19 @@ class DescriptionHelperTest extends TestCase
         $this->assertStringContainsString('<script>', $result);
         $this->assertStringContainsString('<b>', $result);
     }
+
+    /**
+     * Test null term and definition render as empty elements
+     *
+     * @return void
+     */
+    public function testRenderNullValues(): void
+    {
+        $result = $this->Description
+            ->add('Категория', null)
+            ->add(null, 'Value')
+            ->render();
+
+        $this->assertSame('<dl><dt>Категория</dt><dd></dd><dt></dt><dd>Value</dd></dl>', $result);
+    }
 }

@@ -182,4 +182,16 @@ class CardHelperTest extends TestCase
 
         $this->assertSame('<div class="card"><div class="card-body">Body</div></div>', $result);
     }
+
+    /**
+     * Test null body renders an empty card body
+     *
+     * @return void
+     */
+    public function testRenderNullBody(): void
+    {
+        $result = $this->Card->render(null);
+
+        $this->assertSame('<div class="card"><div class="card-body"></div></div>', $result);
+    }
 }

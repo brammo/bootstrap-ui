@@ -20,6 +20,8 @@ echo $this->Card->render('Card body content', [
 ]);
 ```
 
+A `null` body renders an empty card body.
+
 ## Templates
 
 The CardHelper uses the following default templates:

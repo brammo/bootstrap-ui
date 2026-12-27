@@ -62,11 +62,11 @@ class BadgeHelper extends Helper
      *
      * Content is not escaped.
      *
-     * @param string $text Badge text. Omitted when `indicator` is true.
+     * @param string|null $text Badge text. Omitted when `indicator` is true.
      * @param array<string, mixed> $options Options for rendering the badge.
      * @return string
      */
-    public function render(string $text, array $options = []): string
+    public function render(?string $text, array $options = []): string
     {
         $templater = $this->templater();
 
@@ -79,7 +79,7 @@ class BadgeHelper extends Helper
         $indicator = $this->optionBool($options, 'indicator');
 
         $attrs = $this->badgeAttributes($options);
-        $content = $indicator ? '' : $text;
+        $content = $indicator ? '' : ($text ?? '');
         if (is_string($visuallyHidden) && $visuallyHidden !== '') {
             $hiddenAttrs = $this->mergeAttributes('visuallyHidden', []);
             $content .= $templater->format('visuallyHidden', [
@@ -98,11 +98,11 @@ class BadgeHelper extends Helper
     /**
      * Render a primary badge.
      *
-     * @param string $text Badge text.
+     * @param string|null $text Badge text.
      * @param array<string, mixed> $options Options passed to render().
      * @return string
      */
-    public function primary(string $text, array $options = []): string
+    public function primary(?string $text, array $options = []): string
     {
         return $this->renderColor('primary', $text, $options);
     }
@@ -110,11 +110,11 @@ class BadgeHelper extends Helper
     /**
      * Render a secondary badge.
      *
-     * @param string $text Badge text.
+     * @param string|null $text Badge text.
      * @param array<string, mixed> $options Options passed to render().
      * @return string
      */
-    public function secondary(string $text, array $options = []): string
+    public function secondary(?string $text, array $options = []): string
     {
         return $this->renderColor('secondary', $text, $options);
     }
@@ -122,11 +122,11 @@ class BadgeHelper extends Helper
     /**
      * Render a success badge.
      *
-     * @param string $text Badge text.
+     * @param string|null $text Badge text.
      * @param array<string, mixed> $options Options passed to render().
      * @return string
      */
-    public function success(string $text, array $options = []): string
+    public function success(?string $text, array $options = []): string
     {
         return $this->renderColor('success', $text, $options);
     }
@@ -134,11 +134,11 @@ class BadgeHelper extends Helper
     /**
      * Render a danger badge.
      *
-     * @param string $text Badge text.
+     * @param string|null $text Badge text.
      * @param array<string, mixed> $options Options passed to render().
      * @return string
      */
-    public function danger(string $text, array $options = []): string
+    public function danger(?string $text, array $options = []): string
     {
         return $this->renderColor('danger', $text, $options);
     }
@@ -146,11 +146,11 @@ class BadgeHelper extends Helper
     /**
      * Render a warning badge.
      *
-     * @param string $text Badge text.
+     * @param string|null $text Badge text.
      * @param array<string, mixed> $options Options passed to render().
      * @return string
      */
-    public function warning(string $text, array $options = []): string
+    public function warning(?string $text, array $options = []): string
     {
         return $this->renderColor('warning', $text, $options);
     }
@@ -158,11 +158,11 @@ class BadgeHelper extends Helper
     /**
      * Render an info badge.
      *
-     * @param string $text Badge text.
+     * @param string|null $text Badge text.
      * @param array<string, mixed> $options Options passed to render().
      * @return string
      */
-    public function info(string $text, array $options = []): string
+    public function info(?string $text, array $options = []): string
     {
         return $this->renderColor('info', $text, $options);
     }
@@ -170,11 +170,11 @@ class BadgeHelper extends Helper
     /**
      * Render a light badge.
      *
-     * @param string $text Badge text.
+     * @param string|null $text Badge text.
      * @param array<string, mixed> $options Options passed to render().
      * @return string
      */
-    public function light(string $text, array $options = []): string
+    public function light(?string $text, array $options = []): string
     {
         return $this->renderColor('light', $text, $options);
     }
@@ -182,11 +182,11 @@ class BadgeHelper extends Helper
     /**
      * Render a dark badge.
      *
-     * @param string $text Badge text.
+     * @param string|null $text Badge text.
      * @param array<string, mixed> $options Options passed to render().
      * @return string
      */
-    public function dark(string $text, array $options = []): string
+    public function dark(?string $text, array $options = []): string
     {
         return $this->renderColor('dark', $text, $options);
     }
@@ -203,12 +203,12 @@ class BadgeHelper extends Helper
      *   `positioned` or `indicator` also adds `position-relative`.
      * - `badgeAttrs`: Extra HTML attributes for the badge. Top-level badge options win.
      *
-     * @param string $label Button label.
-     * @param string $text Badge text.
+     * @param string|null $label Button label.
+     * @param string|null $text Badge text.
      * @param array<string, mixed> $options Button and badge options.
      * @return string
      */
-    public function button(string $label, string $text, array $options = []): string
+    public function button(?string $label, ?string $text, array $options = []): string
     {
         $templater = $this->templater();
 
@@ -239,6 +239,7 @@ class BadgeHelper extends Helper
         }
         $buttonAttributes['class'] = $buttonClass;
 
+        $label ??= '';
         $content = $label === '' ? $badge : $label . ' ' . $badge;
 
         return $templater->format('button', [
@@ -251,11 +252,11 @@ class BadgeHelper extends Helper
      * Render a badge with a theme color.
      *
      * @param string $color Theme name.
-     * @param string $text Badge text.
+     * @param string|null $text Badge text.
      * @param array<string, mixed> $options Options passed to render().
      * @return string
      */
-    protected function renderColor(string $color, string $text, array $options): string
+    protected function renderColor(string $color, ?string $text, array $options): string
     {
         $options['color'] = $color;
 

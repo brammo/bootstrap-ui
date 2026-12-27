@@ -38,13 +38,13 @@ class DescriptionHelper extends Helper
     /**
      * Add a row
      *
-     * @param string $term The term/label
-     * @param string $definition The definition/value
+     * @param string|null $term The term/label
+     * @param string|null $definition The definition/value
      * @return $this
      */
-    public function add(string $term, string $definition)
+    public function add(?string $term, ?string $definition)
     {
-        $this->rows[] = [$term, $definition];
+        $this->rows[] = [$term ?? '', $definition ?? ''];
 
         return $this;
     }
